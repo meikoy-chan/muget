@@ -123,9 +123,14 @@ def apply_metadata_ffmpeg(audio_file, metadata, cover_file=None):
                 cmd.extend(["-metadata", f"track={metadata['track_number']}"])        
             if metadata.get("track_total"):
                 cmd.extend(["-metadata", f"tracktotal={metadata['track_total']}"])
-        
-        if metadata.get("year"):
-            cmd.extend(["-metadata", f"date={metadata['year']}"])
+
+        if not is_opus:
+            if metadata.get("year"):
+                cmd.extend(["-metadata", f"date={metadata['year']}"])
+        else:
+            if metadata.get("year"):
+                cmd.extend(["-metadata", f"year={metadata['year']}"])
+
         
         if not is_opus:
             if metadata.get("comment"):
@@ -566,6 +571,10 @@ class YouTubeMusicDownloader:
             if cookies_path:
                 cmd_download += ["--cookies", cookies_path]
 
+            #else:
+                #cmd_download += ["--cookies-from-browser", "firefox"]
+
+
             extractor_args = []
 
             if po_token:
@@ -698,7 +707,7 @@ class YouTubeMusicDownloader:
         
         for idx, track in enumerate(tracks, 1):
             if track.get('videoType') != 'MUSIC_VIDEO_TYPE_ATV':
-                logger.warning(f"({idx:>{track_width}}/{len(tracks)}) {track['title']} skipped (not an official song)")
+                logger.warning(f"(Track {idx:>{track_width}}/{len(tracks)}) {track['title']} skipped (not an official song)")
                 skipped += 1
                 continue
             
